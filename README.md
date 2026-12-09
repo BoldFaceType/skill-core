@@ -42,6 +42,10 @@ VALIDATION_REPORT_2026-08-08.json
 CHANGELOG_ENTRY.md
 ```
 
+## Toolkit (merged from ToolKit)
+
+First-party skills, the tool catalog (`toolkit/SKILL.md`), benchmarks and Ollama infra live in `toolkit/`; see `docs/toolkit/README.md` and ADR-0006. `python scripts/sync_toolkit_catalog.py` injects the catalog into agent config files; `python scripts/lock_own.py` refreshes the own-skill hashes.
+
 ## Installing
 
 Copy into the repository root. No existing paths are overwritten except `skill-core/sources.lock.json`, which was previously absent.

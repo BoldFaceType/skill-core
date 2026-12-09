@@ -1,0 +1,36 @@
+name: Sync Toolkit Catalog
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'toolkit/SKILL.md'
+      - 'scripts/sync_toolkit_catalog.py'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+
+      - name: Run Sync Script
+        run: python scripts/sync_toolkit_catalog.py
+
+      - name: Commit and Push Changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          # Sync targets
+          git add .gemini/GEMINI.md CLAUDE.md SKILL.md .codex/config.toml .prompts/instructions.md .github/copilot-instructions.md
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: Auto-sync skill catalog [skip ci]" && git push)
