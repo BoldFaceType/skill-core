@@ -1,0 +1,116 @@
+networks:
+  ollama-net:
+    name: ollama-net
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_FLASH_ATTENTION=1
+      - OLLAMA_KV_CACHE_TYPE=q8_0
+      - OLLAMA_NUM_PARALLEL=2
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+    networks:
+      - ollama-net
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    volumes:
+      - open_webui_data:/app/backend/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+    networks:
+      - ollama-net
+
+  theia:
+    image: ghcr.io/eclipse-theia/theia-ide/theia-ide:latest
+    container_name: theia
+    ports:
+      - "3001:3000"
+    volumes:
+      - C:/Dev/projects:/home/project:cached
+    depends_on:
+      - ollama
+    restart: unless-stopped
+    networks:
+      - ollama-net
+
+  mcp-mitigation:
+    build:
+      context: ../mcp-mitigation
+    container_name: mcp-mitigation
+    ports:
+      - "8000:8000"
+    volumes:
+      - C:/Dev/projects:/workspace:rw
+    restart: unless-stopped
+    networks:
+      - ollama-net
+
+  sandbox:
+    image: python:3.12-slim
+    container_name: sandbox
+    command: >
+      bash -c "apt-get update -qq &&
+               apt-get install -y -qq --no-install-recommends git curl &&
+               pip install -q -r /tools/requirements.txt &&
+               mkdir -p /sandbox-workspace &&
+               tail -f /dev/null"
+    volumes:
+      - sandbox_workspace:/sandbox-workspace
+      - C:/Dev/sandbox-exchange:/exchange:rw
+      - ../sandbox-mcp/sandbox_requirements.txt:/tools/requirements.txt:ro
+      - ../sandbox-mcp/tools/regex_tools.py:/tools/regex_tools.py:ro
+      - ../sandbox-mcp/tools/write.py:/tools/write.py:ro
+      - ../sandbox-mcp/tools/json_tools.py:/tools/json_tools.py:ro
+      - ../sandbox-mcp/tools/text_tools.py:/tools/text_tools.py:ro
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    networks:
+      - ollama-net
+    restart: unless-stopped
+
+  sandbox-mcp:
+    build:
+      context: ../sandbox-mcp
+    container_name: sandbox-mcp
+    ports:
+      - "8001:8001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandbox_workspace:/sandbox-workspace
+      - C:/Dev/sandbox-exchange:/exchange:rw
+      - ../sandbox-mcp/secrets:/secrets:rw
+    environment:
+      - GOOGLE_TOKEN_PATH=/secrets/google_token.json
+    depends_on:
+      - sandbox
+    restart: unless-stopped
+    networks:
+      - ollama-net
+
+volumes:
+  ollama_data:
+  open_webui_data:
+  sandbox_workspace:

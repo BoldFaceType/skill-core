@@ -22,6 +22,10 @@ jobs:
       - name: Verify core integrity (FR1)
         run: python scripts/verify_core.py
 
+      # First-party skills (toolkit/skills) match their hash manifest.
+      - name: Verify own skills
+        run: python scripts/lock_own.py --check
+
       # Workflow manifests resolve against the lock.
       - name: Validate workflows
         run: python scripts/validate_workflows.py

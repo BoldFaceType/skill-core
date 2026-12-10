@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "source": "own",
+  "license": "repo-owned",
+  "files": {
+    "toolkit/skills/devops/SKILL_DevOps_Guide.md": "ae8a34f5c43b2c7d86fde3ac6f77a23bb204d00bc83cec1fcd0a4b24dbcc5cbe",
+    "toolkit/skills/governance/SKILL_GitBoard.md": "a473101be67aaf90a0d9413d299be297d33daf21333f1a5fd91c65570c07ca4f",
+    "toolkit/skills/meta/SKILL_UpdateSkill.md": "da9e69135c19746ccfbc59be40948785138b4d8f6ea8a58a9761a277d644f888",
+    "toolkit/skills/obsidian/SKILL_ObsidianNaming.md": "c2d3b22dc71f8f498eefa397a3d840a0859fb29a1d9fc1f02bca864fc08ff284",
+    "toolkit/skills/performance/SKILL_Profiling.md": "fb458bdac875c7f44f86d422e32609344eb7c970f41b702f9107dfb0dc4dd6cc",
+    "toolkit/skills/performance/profile.py": "3034292c59c27f8e5bb54c3cec68da86d8fa36b0cf5f8070a33ccb4c89185cc9"
+  }
+}

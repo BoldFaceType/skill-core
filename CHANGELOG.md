@@ -5,6 +5,11 @@ All notable changes to Skill Core are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/);
 versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Consolidated `ToolKit` into this repo (ADR-0006): `toolkit/` catalog, first-party skills, benchmarks, Ollama infra; `docs/toolkit/`; `scripts/sync_toolkit_catalog.py` and its workflow; `scripts/lock_own.py` with `skill-core/own.json`; `Makefile` and `pyproject.toml` quality tooling; agent config files (`CLAUDE.md`, `.gemini`, `.codex`, `.prompts`, Copilot instructions). ToolKit history: https://github.com/BoldFaceType/ToolKit
+
 ## [0.2.0] - 2026-08-08
 
 Source lock, license verification, vendoring, and projection. CI green.
